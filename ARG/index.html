@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Архив данных Капитолия // СЕКРЕТНО</title>
+    <style>
+        /* === ОСНОВНЫЕ СТИЛИ === */
+        body {
+            font-family: 'Courier New', monospace;
+            background-color: #0a0a2a;
+            color: #00ffcc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            transition: all 0.3s ease;
+        }
+
+        .login-container {
+            background-color: rgba(0, 20, 40, 0.9);
+            padding: 2rem;
+            border: 1px solid #00ffcc;
+            border-radius: 5px;
+            text-align: center;
+            box-shadow: 0 0 15px #00ffcc;
+            position: relative;
+            z-index: 10000;
+        }
+
+        h1 {
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .input-group {
+            margin-bottom: 1rem;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 0.5rem;
+            background-color: #001122;
+            border: 1px solid #00ffcc;
+            color: #00ffcc;
+            box-sizing: border-box;
+        }
+
+        button {
+            background-color: #001122;
+            color: #00ffcc;
+            border: 1px solid #00ffcc;
+            padding: 0.7rem 1.5rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 1rem;
+        }
+
+        button:hover {
+            background-color: #00ffcc;
+            color: #0a0a2a;
+        }
+
+        #error-message {
+            color: #ff0066;
+            margin-top: 1rem;
+            display: none;
+        }
+
+        /* === СТИЛИ ДЛЯ ПОЛНОЭКРАННОЙ МАТРИЦЫ ОШИБКИ === */
+        #fullscreen-matrix {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(10, 10, 42, 0.95);
+            z-index: 9999;
+            display: none;
+            overflow: hidden;
+        }
+
+        .matrix-digit {
+            position: absolute;
+            color: #00ff88;
+            font-family: 'Courier New', monospace;
+            font-size: 24px;
+            text-shadow: 0 0 8px #00ff88, 0 0 16px #00ff88;
+            opacity: 0;
+            user-select: none;
+        }
+
+        /* === СТИЛИ ДЛЯ ЛОАДЕРА === */
+        #loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #0a0a2a;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 10001;
+        }
+
+        .loader {
+            text-align: center;
+        }
+
+        .glitch {
+            position: relative;
+            font-size: 25px;
+            font-weight: 700;
+            line-height: 1.2;
+            color: #fff;
+            letter-spacing: 5px;
+            z-index: 1;
+            animation: shift 1s ease-in-out infinite alternate;
+        }
+
+        .glitch:before,
+        .glitch:after {
+            display: block;
+            content: attr(data-glitch);
+            position: absolute;
+            top: 0;
+            left: 0;
+            opacity: 0.8;
+        }
+
+        .glitch:before {
+            animation: glitch 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) both infinite;
+            color: #8b00ff;
+            z-index: -1;
+        }
+
+        .glitch:after {
+            animation: glitch 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) reverse both infinite;
+            color: #00e571;
+            z-index: -2;
+        }
+
+        .loading-subtitle {
+            margin-top: 20px;
+            color: #00ffcc;
+            font-size: 14px;
+            letter-spacing: 2px;
+            opacity: 0.7;
+            animation: pulse 2s infinite;
+        }
+
+        /* Анимации для разного поведения цифр */
+        @keyframes matrix-fall-fast {
+            0% {
+                transform: translateY(-100px) rotateX(90deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.9;
+            }
+            90% {
+                opacity: 0.9;
+            }
+            100% {
+                transform: translateY(100vh) rotateX(-90deg);
+                opacity: 0;
+            }
+        }
+
+        @keyframes matrix-fall-medium {
+            0% {
+                transform: translateY(-150px) rotateX(90deg);
+                opacity: 0;
+            }
+            15% {
+                opacity: 0.8;
+            }
+            85% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(100vh) rotateX(-90deg);
+                opacity: 0;
+            }
+        }
+
+        @keyframes matrix-fall-slow {
+            0% {
+                transform: translateY(-200px) rotateX(90deg);
+                opacity: 0;
+            }
+            20% {
+                opacity: 0.7;
+            }
+            80% {
+                opacity: 0.7;
+            }
+            100% {
+                transform: translateY(100vh) rotateX(-90deg);
+                opacity: 0;
+            }
+        }
+
+        @keyframes matrix-glitch {
+            0% {
+                transform: translateX(0);
+            }
+            25% {
+                transform: translateX(-5px);
+            }
+            50% {
+                transform: translateX(5px);
+            }
+            75% {
+                transform: translateX(-3px);
+            }
+            100% {
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes glitch {
+            0% {
+                transform: translate(0);
+            }
+            20% {
+                transform: translate(-3px, 3px);
+            }
+            40% {
+                transform: translate(-3px, -3px);
+            }
+            60% {
+                transform: translate(3px, 3px);
+            }
+            80% {
+                transform: translate(3px, -3px);
+            }
+            to {
+                transform: translate(0);
+            }
+        }
+
+        @keyframes shift {
+            0%, 40%, 44%, 58%, 61%, 65%, 69%, 73%, 100% {
+                transform: skewX(0deg);
+            }
+            41% {
+                transform: skewX(10deg);
+            }
+            42% {
+                transform: skewX(-10deg);
+            }
+            59% {
+                transform: skewX(40deg) skewY(10deg);
+            }
+            60% {
+                transform: skewX(-40deg) skewY(-10deg);
+            }
+            63% {
+                transform: skewX(10deg) skewY(-5deg);
+            }
+            70% {
+                transform: skewX(-50deg) skewY(-20deg);
+            }
+            71% {
+                transform: skewX(10deg) skewY(-10deg);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 0.5;
+            }
+            50% {
+                opacity: 1;
+            }
+        }
+
+        @keyframes matrix-flicker {
+            0%, 19%, 21%, 100% {
+                opacity: 0.8;
+            }
+            20% {
+                opacity: 0.2;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- === ОСНОВНОЙ ИНТЕРФЕЙС === -->
+    <div class="login-container">
+        <h1>// ДОСТУП К АРХИВУ КАПИТОЛИЯ</h1>
+        <p>Уровень доступа: <span style="color: #ff9966;">ОМЕГА</span></p>
+        <form id="loginForm">
+            <div class="input-group">
+                <label for="username">Идентификатор сотрудника:</label>
+                <input type="text" id="username" name="username" required>
+            </div>
+            <div class="input-group">
+                <label for="password">Код доступа:</label>
+                <input type="password" id="password" name="password" required>
+            </div>
+            <button type="submit">ПОДТВЕРДИТЬ ДОСТУП</button>
+        </form>
+        <div id="error-message">ОШИБКА: Неверный идентификатор или код доступа. Доступ запрещен.</div>
+    </div>
+
+    <!-- === ПОЛНОЭКРАННАЯ МАТРИЦА ОШИБКИ === -->
+    <div id="fullscreen-matrix">
+        <!-- Цифры будут генерироваться JavaScript -->
+    </div>
+
+    <!-- === ЭКРАН ЗАГРУЗКИ === -->
+    <div id="loading-screen">
+        <div class="loader">
+            <div data-glitch="ЗАГРУЗКА АРХИВА..." class="glitch">ЗАГРУЗКА АРХИВА...</div>
+        </div>
+        <div class="loading-subtitle">ИНИЦИАЛИЗАЦИЯ ПРОТОКОЛА БЕЗОПАСНОСТИ...</div>
+        <div class="loading-subtitle" style="animation-delay: 0.5s;">ДЕШИФРАЦИЯ ДАННЫХ...</div>
+    </div>
+
+    <!-- === JavaScript === -->
+    <script>
+        // === НАСТРОЙКИ ===
+        // ЗАМЕНИ ЭТИ ЗНАЧЕНИЯ НА СВОИ!
+        const correctUsername = "FF"; // Замени на имя сотрудника
+        const correctPassword = "741"; // Замени на номер персонажа
+
+        // === ПЕРЕМЕННЫЕ ===
+        const loginForm = document.getElementById('loginForm');
+        const errorMessage = document.getElementById('error-message');
+        const fullscreenMatrix = document.getElementById('fullscreen-matrix');
+        const loadingScreen = document.getElementById('loading-screen');
+        const loginContainer = document.querySelector('.login-container');
+
+        // === ФУНКЦИЯ СОЗДАНИЯ МАТРИЦЫ ===
+        function createFullscreenMatrix() {
+            const matrix = document.getElementById('fullscreen-matrix');
+            matrix.innerHTML = '';
+            
+            for (let i = 0; i < 150; i++) {
+                const digit = document.createElement('div');
+                digit.className = 'matrix-digit';
+                digit.textContent = Math.random() > 0.5 ? '1' : '0';
+                
+                digit.style.left = Math.random() * 100 + 'vw';
+                digit.style.animationDelay = (Math.random() * 5) + 's';
+                
+                const duration = 2 + Math.random() * 2;
+                digit.style.animationDuration = duration + 's';
+                
+                const animationTypes = ['matrix-fall-fast', 'matrix-fall-medium', 'matrix-fall-slow'];
+                const randomAnimation = animationTypes[Math.floor(Math.random() * animationTypes.length)];
+                digit.style.animationName = randomAnimation + ', matrix-flicker';
+                
+                digit.style.fontSize = (18 + Math.random() * 12) + 'px';
+                digit.style.animation = `${randomAnimation} ${duration}s infinite, matrix-flicker 0.5s infinite`;
+                
+                matrix.appendChild(digit);
+            }
+            
+            document.body.style.animation = 'matrix-glitch 9s ease-in-out';
+            setTimeout(() => {
+                document.body.style.animation = '';
+            }, 9000);
+        }
+
+        // === ФУНКЦИЯ ПОКАЗА ЭКРАНА ЗАГРУЗКИ ===
+        function showLoadingScreen() {
+            loginContainer.style.display = 'none';
+            loadingScreen.style.display = 'flex';
+            
+            const subtitles = document.querySelectorAll('.loading-subtitle');
+            setTimeout(() => {
+                subtitles[0].textContent = "ПОДКЛЮЧЕНИЕ К СЕРВЕРАМ КАПИТОЛИЯ...";
+                subtitles[1].textContent = "ПРОВЕРКА УРОВНЯ ДОСТУПА...";
+            }, 2000);
+            
+            setTimeout(() => {
+                subtitles[0].textContent = "ЗАГРУЗКА СЕКРЕТНЫХ ФАЙЛОВ...";
+                subtitles[1].textContent = "ПОДГОТОВКА К ПОКАЗУ...";
+            }, 4000);
+            
+            setTimeout(() => {
+                window.location.href = "archive.html";
+            }, 6000);
+        }
+
+        // === ОБРАБОТЧИК ФОРМЫ ===
+        loginForm.addEventListener('submit', function(event) {
+            event.preventDefault();
+
+            const inputUsername = document.getElementById('username').value;
+            const inputPassword = document.getElementById('password').value;
+
+            if (inputUsername === correctUsername && inputPassword === correctPassword) {
+                showLoadingScreen();
+            } else {
+                createFullscreenMatrix();
+                fullscreenMatrix.style.display = 'block';
+                errorMessage.style.display = 'block';
+                
+                setTimeout(function() {
+                    fullscreenMatrix.style.display = 'none';
+                }, 3000);
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Архив данных Капитолия // СЕКРЕТНЫЙ ДОСТУП</title>
+    <style>
+        /* === ОСНОВНЫЕ СТИЛИ АРХИВА === */
+        body {
+            font-family: 'Courier New', monospace;
+            background-color: #0a0a2a;
+            color: #00ffcc;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .archive-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: rgba(0, 20, 40, 0.9);
+            border: 1px solid #00ffcc;
+            border-radius: 5px;
+            padding: 2rem;
+            box-shadow: 0 0 20px #00ffcc;
+        }
+
+        .archive-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #00ffcc;
+        }
+
+        h1 {
+            font-size: 2rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 0 10px #00ffcc;
+        }
+
+        .access-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding: 1rem;
+            background: rgba(0, 255, 204, 0.1);
+            border: 1px solid #00ffcc;
+        }
+
+        /* === ПРОГРЕСС-БАР РАССЛЕДОВАНИЯ === */
+        .progress-section {
+            margin-bottom: 3rem;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #001122;
+            border: 1px solid #00ffcc;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00ffcc, #00e571);
+            width: 15%; /* Начальное значение - будет меняться */
+            transition: width 0.5s ease;
+            position: relative;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, 
+                transparent 0%, 
+                rgba(255,255,255,0.3) 50%, 
+                transparent 100%);
+            animation: progress-shine 2s infinite;
+        }
+
+        @keyframes progress-shine {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        /* === СЕТКА РАЗДЕЛОВ АРХИВА === */
+        .archive-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .archive-section {
+            background: rgba(0, 34, 68, 0.7);
+            border: 1px solid #00ffcc;
+            border-radius: 5px;
+            padding: 1.5rem;
+            position: relative;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .archive-section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 255, 204, 0.3);
+            border-color: #00e571;
+        }
+
+        .section-locked {
+            opacity: 0.6;
+            border-color: #ff0066;
+        }
+
+        .section-locked:hover {
+            border-color: #ff0066;
+            box-shadow: 0 5px 15px rgba(255, 0, 102, 0.3);
+        }
+
+        .section-icon {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .section-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .section-status {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 0.3rem 0.8rem;
+            border-radius: 3px;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+        }
+
+        .status-locked {
+            background: #ff0066;
+            color: white;
+        }
+
+        .status-unlocked {
+            background: #00e571;
+            color: #0a0a2a;
+        }
+
+        .section-description {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            line-height: 1.4;
+        }
+
+        /* === ПОИСКОВАЯ СИСТЕМА === */
+        .search-system {
+            margin: 2rem 0;
+            padding: 1.5rem;
+            background: rgba(0, 34, 68, 0.7);
+            border: 1px solid #00ffcc;
+            border-radius: 5px;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 0.8rem;
+            background: #001122;
+            border: 1px solid #00ffcc;
+            color: #00ffcc;
+            font-family: 'Courier New', monospace;
+            border-radius: 3px;
+        }
+
+        .search-button {
+            background: #001122;
+            color: #00ffcc;
+            border: 1px solid #00ffcc;
+            padding: 0.8rem 1.5rem;
+            cursor: pointer;
+            border-radius: 3px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .search-button:hover {
+            background: #00ffcc;
+            color: #0a0a2a;
+        }
+
+        /* === СИСТЕМНЫЕ УВЕДОМЛЕНИЯ === */
+        .system-alert {
+            padding: 1rem;
+            margin: 1rem 0;
+            border: 1px solid #ff9966;
+            background: rgba(255, 153, 102, 0.1);
+            border-radius: 3px;
+            animation: pulse-alert 2s infinite;
+        }
+
+        @keyframes pulse-alert {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        /* === ФУТЕР АРХИВА === */
+        .archive-footer {
+            text-align: center;
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 1px solid #00ffcc;
+            font-size: 0.8rem;
+            opacity: 0.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="archive-container">
+        <!-- ЗАГОЛОВОК АРХИВА -->
+        <div class="archive-header">
+            <h1>// ЦЕНТРАЛЬНЫЙ АРХИВ КАПИТОЛИЯ</h1>
+            <p>СИСТЕМА УПРАВЛЕНИЯ СЕКРЕТНЫМИ ДАННЫМИ</p>
+        </div>
+
+        <!-- ИНФОРМАЦИЯ О ДОСТУПЕ -->
+        <div class="access-info">
+            <div>
+                <strong>СОТРУДНИК:</strong> [ИМЯ_СОТРУДНИКА] <br>
+                <strong>УРОВЕНЬ ДОСТУПА:</strong> <span style="color: #ff9966;">ОМЕГА</span>
+            </div>
+            <div>
+                <strong>ПОСЛЕДНИЙ ВХОД:</strong> [ДАТА] <br>
+                <strong>АКТИВНЫЕ СЕАНСЫ:</strong> 1
+            </div>
+        </div>
+
+        <!-- ПРОГРЕСС РАССЛЕДОВАНИЯ -->
+        <div class="progress-section">
+            <div class="progress-header">
+                <span>РАСКРЫТИЕ ПРАВДЫ:</span>
+                <span id="progress-percent">15%</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill" style="width: 15%;"></div>
+            </div>
+            <div style="text-align: center; margin-top: 0.5rem; font-size: 0.9rem; opacity: 0.8;">
+                АНАЛИЗ ДАННЫХ ВЫПОЛНЕН НА 15%. ПРОДОЛЖАЙТЕ РАССЛЕДОВАНИЕ.
+            </div>
+        </div>
+
+        <!-- СИСТЕМНОЕ УВЕДОМЛЕНИЕ -->
+        <div class="system-alert">
+            ⚠️ <strong>СИСТЕМНОЕ ПРЕДУПРЕЖДЕНИЕ:</strong> Доступ к некоторым разделам ограничен. 
+            Для получения полного доступа требуется авторизация высшего уровня.
+        </div>
+
+        <!-- СЕТКА РАЗДЕЛОВ АРХИВА -->
+        <div class="archive-grid">
+            <!-- РАЗДЕЛ 1 - ДОСЬЕ ТРИБУТОВ -->
+            <div class="archive-section" onclick="openSection('dossiers')">
+                <div class="section-icon">📁</div>
+                <div class="section-title">ДОСЬЕ ТРИБУТОВ</div>
+                <div class="section-status status-unlocked">ДОСТУПНО</div>
+                <div class="section-description">
+                    Полные досье на участников Голодных игр. Статистика, психологические профили, прогнозы выживания.
+                </div>
+            </div>
+
+            <!-- РАЗДЕЛ 2 - АРХИВ ИГР -->
+            <div class="archive-section section-locked" onclick="attemptOpenSection('games')">
+                <div class="section-icon">🎮</div>
+                <div class="section-title">АРХИВ ИГР</div>
+                <div class="section-status status-locked">ЗАБЛОКИРОВАНО</div>
+                <div class="section-description">
+                    Подробные данные об аренах, правилах игр, внутренние отчеты о проведении.
+                </div>
+            </div>
+
+            <!-- РАЗДЕЛ 3 - ОТЧЕТЫ МИРОТВОРЦЕВ -->
+            <div class="archive-section section-locked" onclick="attemptOpenSection('peacekeepers')">
+                <div class="section-icon">⚔️</div>
+                <div class="section-title">ОТЧЕТЫ МИРОТВОРЦЕВ</div>
+                <div class="section-status status-locked">ЗАБЛОКИРОВАНО</div>
+                <div class="section-description">
+                    Секретные протоколы допросов, оперативные сводки, отчеты о подавлении восстаний.
+                </div>
+            </div>
+
+            <!-- РАЗДЕЛ 4 - СПУТНИКОВАЯ СЪЕМКА -->
+            <div class="archive-section section-locked" onclick="attemptOpenSection('satellite')">
+                <div class="section-icon">🛰️</div>
+                <div class="section-title">СПУТНИКОВАЯ СЪЕМКА</div>
+                <div class="section-status status-locked">ЗАБЛОКИРОВАНО</div>
+                <div class="section-description">
+                    Спутниковые снимки дистриктов, арен, стратегических объектов. Координаты и анализ.
+                </div>
+            </div>
+
+            <!-- РАЗДЕЛ 5 - МЕДИЦИНСКИЕ ОТЧЕТЫ -->
+            <div class="archive-section section-locked" onclick="attemptOpenSection('medical')">
+                <div class="section-icon">🏥</div>
+                <div class="section-title">МЕДИЦИНСКИЕ ОТЧЕТЫ</div>
+                <div class="section-status status-locked">ЗАБЛОКИРОВАНО</div>
+                <div class="section-description">
+                    Медицинские карты, отчеты о лечении, психологические оценки, данные о мутациях.
+                </div>
+            </div>
+
+            <!-- РАЗДЕЛ 6 - КОММУНИКАЦИИ -->
+            <div class="archive-section section-locked" onclick="attemptOpenSection('comms')">
+                <div class="section-icon">📡</div>
+                <div class="section-title">ПЕРЕХВАЧЕННЫЕ КОММУНИКАЦИИ</div>
+                <div class="section-status status-locked">ЗАБЛОКИРОВАНО</div>
+                <div class="section-description">
+                    Расшифровки переговоров повстанцев, внутренняя переписка, закодированные сообщения.
+                </div>
+            </div>
+        </div>
+
+        <!-- ПОИСКОВАЯ СИСТЕМА -->
+        <div class="search-system">
+            <h3>// СИСТЕМА ПОИСКА АРХИВА</h3>
+            <p>Введите запрос для поиска в зашифрованных базах данных:</p>
+            <div class="search-box">
+                <input type="text" class="search-input" id="searchQuery" placeholder="Введите координаты, коды или ключевые слова...">
+                <button class="search-button" onclick="performSearch()">ПОИСК</button>
+            </div>
+            <div id="search-results" style="margin-top: 1rem; display: none;">
+                <!-- Результаты поиска будут здесь -->
+            </div>
+        </div>
+
+        <!-- ФУТЕР -->
+        <div class="archive-footer">
+            СИСТЕМА АРХИВА КАПИТОЛИЯ • ВЕРСИЯ 7.4.13 • ПОСЛЕДНЕЕ ОБНОВЛЕНИЕ: [ДАТА] <br>
+            ⚠️ ВСЕ ДЕЙСТВИЯ В СИСТЕМЕ ПРОТОКОЛИРУЮТСЯ И КОНТРОЛИРУЮТСЯ
+        </div>
+    </div>
+
+    <script>
+        // === БАЗОВАЯ ЛОГИКА АРХИВА ===
+
+        // Прогресс расследования (будет обновляться по мере открытия разделов)
+        let investigationProgress = 15;
+
+        function updateProgress() {
+            const progressFill = document.getElementById('progress-fill');
+            const progressPercent = document.getElementById('progress-percent');
+            
+            progressFill.style.width = investigationProgress + '%';
+            progressPercent.textContent = investigationProgress + '%';
+        }
+
+        // Функции для работы с разделами
+        function openSection(sectionId) {
+            alert('Доступ к разделу разрешен. Загрузка данных...');
+            // Здесь будет переход на конкретную страницу раздела
+        }
+
+        function attemptOpenSection(sectionId) {
+            alert('РАЗДЕЛ ЗАБЛОКИРОВАН\nТребуется код доступа или решение головоломки.\nСледите за обновлениями в канале.');
+        }
+
+        // Поисковая система
+        function performSearch() {
+            const query = document.getElementById('searchQuery').value;
+            const results = document.getElementById('search-results');
+            
+            if (query.trim() === '') {
+                results.innerHTML = '<div style="color: #ff9966;">ОШИБКА: Введите поисковый запрос</div>';
+                results.style.display = 'block';
+                return;
+            }
+
+            // Временная заглушка для поиска
+            results.innerHTML = `
+                <div style="color: #ff0066;">
+                    🔒 ПОИСК НЕ ДАЛ РЕЗУЛЬТАТОВ<br>
+                    Запрос: "${query}" не найден в открытых базах данных.<br>
+                    Возможно, требуется более высокий уровень доступа.
+                </div>
+            `;
+            results.style.display = 'block';
+
+            // Здесь будет логика проверки конкретных запросов
+            // Например: if (query === "37.2350,-115.8111") { показать_спутниковый_снимок }
+        }
+
+        // Обработка Enter в поиске
+        document.getElementById('searchQuery').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                performSearch();
+            }
+        });
+
+        // Инициализация
+        updateProgress();
+    </script>
+</body>
+</html>
